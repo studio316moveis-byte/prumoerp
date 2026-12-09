@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS empresas (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), nome text NOT NULL);
+CREATE TABLE IF NOT EXISTS usuarios (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text UNIQUE NOT NULL, senha_hash text NOT NULL);
+CREATE TABLE IF NOT EXISTS membros (empresa_id uuid REFERENCES empresas, usuario_id uuid REFERENCES usuarios, papel text NOT NULL CHECK(papel IN ('gestor','operador')), PRIMARY KEY(empresa_id,usuario_id));
+CREATE TABLE IF NOT EXISTS obras (empresa_id uuid NOT NULL REFERENCES empresas, id uuid DEFAULT gen_random_uuid(), cliente text NOT NULL, nome text NOT NULL, etapa text NOT NULL DEFAULT 'Projeto', entrega date, PRIMARY KEY(empresa_id,id));
+CREATE TABLE IF NOT EXISTS ambientes (empresa_id uuid NOT NULL, id uuid DEFAULT gen_random_uuid(), obra_id uuid NOT NULL, nome text NOT NULL, PRIMARY KEY(empresa_id,id), FOREIGN KEY(empresa_id,obra_id) REFERENCES obras(empresa_id,id));
+CREATE TABLE IF NOT EXISTS modulos (empresa_id uuid NOT NULL, id uuid DEFAULT gen_random_uuid(), ambiente_id uuid NOT NULL, nome text NOT NULL, PRIMARY KEY(empresa_id,id), FOREIGN KEY(empresa_id,ambiente_id) REFERENCES ambientes(empresa_id,id));
+CREATE TABLE IF NOT EXISTS pecas (empresa_id uuid NOT NULL, id uuid DEFAULT gen_random_uuid(), modulo_id uuid NOT NULL, nome text NOT NULL, comprimento_mm integer CHECK(comprimento_mm>0), largura_mm integer CHECK(largura_mm>0), PRIMARY KEY(empresa_id,id), FOREIGN KEY(empresa_id,modulo_id) REFERENCES modulos(empresa_id,id));
